@@ -1,0 +1,10 @@
+{
+  "short_name": "Worlds",
+  "name": "Worlds FRVR",
+  "start_url": "/",
+  "background_color": "#14152e",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "scope": "/",
+  "theme_color": "#14152e"
+}

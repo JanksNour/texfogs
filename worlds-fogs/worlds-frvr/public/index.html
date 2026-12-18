@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Worlds FRVR</title>
+    <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,user-scalable=no,shrink-to-fit=no,maximum-scale=1.0,minimum-scale=1.0,viewport-fit=cover,interactive-widget=resizes-content">
+    <meta name="Description" content="Play Worlds FRVR" />
+    <meta charset="utf-8"/>
+    <meta name="color-scheme" content="only light"/>
+    <script>/* eslint-disable */
+    (function() {
+      window.time_load_start = Date.now();
+      window.need_es6_polyfill = !Object.fromEntries || !''.replaceAll || String(document.location).match('D=NOES6');
+
+      window.frvr_url_base = window.location.origin + '/';
+
+      if (window.document && window.document.head) {
+        var base_elem = window.document.createElement('base');
+        base_elem.href = window.frvr_url_base;
+        document.head.appendChild(base_elem);
+      }
+
+      try {
+        var locPath = window.location.pathname || '/';
+        var q = window.location.search || '';
+        var appendQuery = function (pairs) {
+          var nextQ = q;
+          for (var qi = 0; qi < pairs.length; qi++) {
+            var k = pairs[qi][0];
+            var v = pairs[qi][1];
+            if (!v) continue;
+            if (!new RegExp('(?:^|[?&])' + k + '=').test(nextQ)) {
+              nextQ += (nextQ ? '&' : '?') + k + '=' + encodeURIComponent(v);
+            }
+          }
+          return nextQ;
+        };
+        var mWorld = locPath.match(/^\/w\/([^/]+)(?:\/([^/]+))?\/?$/);
+        var mPhoto = !mWorld && locPath.match(/^\/(?:photo|p)\/([^/]+)\/?$/);
+        var mBp = !mWorld && !mPhoto && locPath.match(/^\/blueprint\/([^/]+)\/?$/);
+        var mUser = !mWorld && !mPhoto && !mBp && locPath.match(/^\/u\/([^/]+)(?:\/([^/]+))?\/?$/);
+        var mPage = !mWorld && !mPhoto && !mBp && !mUser && locPath.match(/^\/page\/([^/]+)\/?$/);
+        if (mWorld) {
+          q = appendQuery([['w', mWorld[1]], ['wg', mWorld[2]]]);
+          window.history.replaceState(null, '', '/' + q + window.location.hash);
+        } else if (mPhoto) {
+          q = appendQuery([['photo', mPhoto[1]]]);
+          window.history.replaceState(null, '', '/' + q + window.location.hash);
+        } else if (mBp) {
+          q = appendQuery([['blueprint', mBp[1]]]);
+          window.history.replaceState(null, '', '/' + q + window.location.hash);
+        } else if (mUser) {
+          q = appendQuery([['u', mUser[1]], ['action', mUser[2]]]);
+          window.history.replaceState(null, '', '/' + q + window.location.hash);
+        } else if (mPage) {
+          q = appendQuery([['page', mPage[1]]]);
+          window.history.replaceState(null, '', '/' + q + window.location.hash);
+        } else if (locPath !== '/') {
+          window.history.replaceState(null, '', '/' + window.location.search + window.location.hash);
+        }
+        var requestedUser = '';
+        var cleanSearch = window.location.search || '';
+        try {
+          var usp = new URLSearchParams(cleanSearch);
+          var pParam = usp.get('player');
+          var uParam = usp.get('user');
+
+          if (uParam && /^[a-z0-9_]{2,24}$/i.test(uParam)) {
+            requestedUser = uParam.toLowerCase();
+          } else if (pParam && pParam !== '1' && /^[a-z0-9_]{1,16}$/i.test(pParam)) {
+            requestedUser = 'explorer' + pParam.toLowerCase();
+          } else if (pParam === '1') {
+            window.sessionStorage.removeItem('worlds_tab_user');
+            window.sessionStorage.removeItem('frvr_edits2_name');
+            window.sessionStorage.removeItem('frvr_edits2_password');
+          }
+
+          if (usp.has('player') || usp.has('user') || usp.get('D') === 'NEWART') {
+            usp.delete('player');
+            usp.delete('user');
+            if (usp.get('D') === 'NEWART') usp.delete('D');
+            var qs = usp.toString();
+            cleanSearch = qs ? '?' + qs : '';
+          }
+          if (requestedUser && window.sessionStorage) {
+            window.sessionStorage.setItem('worlds_tab_user', requestedUser);
+          }
+        } catch (_e) {}
+
+        var tabUser = '';
+        try {
+          tabUser = requestedUser || (window.sessionStorage && window.sessionStorage.getItem('worlds_tab_user')) || '';
+        } catch (_e) {}
+
+        if (tabUser && window.sessionStorage && window.Storage) {
+          try {
+            if (requestedUser || !window.sessionStorage.getItem('frvr_edits2_name')) {
+              window.sessionStorage.setItem('frvr_edits2_name', tabUser);
+              window.sessionStorage.setItem('frvr_edits2_password', 'offline');
+            }
+            var origGet = Storage.prototype.getItem;
+            var origSet = Storage.prototype.setItem;
+            var origRem = Storage.prototype.removeItem;
+            Storage.prototype.getItem = function (k) {
+              if (this === window.localStorage && (k === 'frvr_edits2_name' || k === 'frvr_edits2_password')) {
+                return origGet.call(window.sessionStorage, k);
+              }
+              return origGet.call(this, k);
+            };
+            Storage.prototype.setItem = function (k, v) {
+              if (this === window.localStorage && (k === 'frvr_edits2_name' || k === 'frvr_edits2_password')) {
+                return origSet.call(window.sessionStorage, k, v);
+              }
+              return origSet.call(this, k, v);
+            };
+            Storage.prototype.removeItem = function (k) {
+              if (this === window.localStorage && (k === 'frvr_edits2_name' || k === 'frvr_edits2_password')) {
+                return origRem.call(window.sessionStorage, k);
+              }
+              return origRem.call(this, k);
+            };
+          } catch (_e) {}
+        } else if (!window.localStorage.getItem('frvr_edits2_name')) {
+          var hostName = window.location.hostname || '';
+          var defaultUser = 'explorer';
+          if (hostName === '127.0.0.1') {
+            defaultUser = 'explorer2';
+          } else if (hostName && hostName !== 'localhost') {
+            defaultUser = 'player_' + Math.random().toString(36).slice(2, 6);
+          }
+          window.localStorage.setItem('frvr_edits2_name', defaultUser);
+          window.localStorage.setItem('frvr_edits2_password', 'offline');
+        }
+
+        var search = window.location.search || '';
+        var stripped = cleanSearch
+          .replace(/([?&])D=NEWART(?:&|$)/g, function (_m, p1) { return p1 === '?' ? '?' : '&'; })
+          .replace(/[?&]$/, '');
+        var needsReplace = stripped !== search || !stripped.includes('autoanon');
+        if (needsReplace) {
+          var finalSearch = stripped;
+          if (!finalSearch.includes('autoanon')) {
+            finalSearch += (finalSearch ? '&' : '?') + 'autoanon=1';
+          }
+          window.history.replaceState(null, '', window.location.pathname + finalSearch + window.location.hash);
+        }
+      } catch (e) {}
+
+      window.conf_platform = 'web';
+
+      var load_cbs = [];
+      window.frvrPostLoad = function frvrPostLoad(cb) {
+        if (!load_cbs) {
+          cb();
+        } else {
+          load_cbs.push(cb);
+        }
+      };
+      window.frvrPostLoadComplete = function frvrPostLoadComplete() {
+        if (!load_cbs) {
+          return;
+        }
+        var cbs = load_cbs;
+        load_cbs = null;
+        for (var ii=0; ii<cbs.length; ++ii) {
+          cbs[ii]();
+        }
+      };
+
+      // Empty env lets environmentsInit use current host/port dynamically
+      window.conf_env = '';
+
+      window.FRVR = {
+        config: {
+          gameId: 'worlds',
+          crossplay: {},
+          ads: { remote: false, providers: [] },
+          channels: {}
+        },
+        lifecycle: {},
+        init: function () { return Promise.resolve(); },
+        bootstrapper: {
+          setProgress: function () {},
+          init: function () { return Promise.resolve(); },
+          complete: function () {
+            var el = document.getElementById('loading');
+            if (el) el.style.visibility = 'hidden';
+            return Promise.resolve();
+          }
+        },
+        tracker: {
+          logEvent: function () {},
+          logValuedEvent: function () {},
+          getGlobalUserId: function () { return 'local_user'; },
+          getPlaySessionId: function () { return 'local_session'; },
+          addExtraFieldFunction: function () {}
+        },
+        channel: {
+          getId: function () { return 'web'; }
+        },
+        ads: {
+          isReady: function () { return false; },
+          show: function () { return Promise.reject('not_displayed'); }
+        },
+        iap: {
+          isReady: function () { return false; },
+          getCatalog: function () { return Promise.resolve([]); },
+          getProductById: function () { return null; },
+          purchase: function () { return Promise.reject('ERR_OFFLINE'); },
+          consumePurchase: function () { return Promise.resolve(); },
+          getUnconsumedPurchases: function () { return Promise.resolve([]); }
+        },
+        profile: {
+          id: 'local_user',
+          name: 'Explorer',
+          image: ''
+        },
+        social: {
+          platform: {
+            invite: function () { return Promise.resolve(); },
+            getContextPlayers: function () { return Promise.resolve([]); }
+          }
+        },
+        navigation: {
+          navigate: function (url) { window.open(url, '_blank'); }
+        }
+      };
+
+      // Keep GLOV's virtual center-crosshair lock active in embedded WebViews that reject OS pointer lock;
+      // normal desktop browsers acquire native document.pointerLockElement and never fire pointerlockerror.
+      ['pointerlockerror', 'mozpointerlockerror', 'webkitpointerlockerror'].forEach(function (evtName) {
+        document.addEventListener(evtName, function (ev) {
+          ev.stopImmediatePropagation();
+        }, true);
+      });
+    }());
+    </script>
+
+    <link rel="stylesheet" type="text/css" href="a/3OfYuQqI.css">
+    <link rel="manifest" href="/manifest.json">
+
+    <style type="text/css">
+      #loading {
+        background: #14152e;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="debug_overlay"><div id="debug" class="noglov"></div></div>
+    <div id="feedback" class="screenwrap noglov" style="display: none">
+      <div class="safearea">
+        <form id="feedbackfrm" style="padding: 20px">
+          <table>
+            <tr>
+              <td colspan="2" align="right"><input type="button" id="feedbackcancel2" value="  X  "><br/></td>
+            </tr>
+            <tr>
+              <td valign="top"><label id="feedbacklabel" for="feedbacktext"></label></td>
+              <td><textarea id="feedbacktext" rows="10" cols="40" maxlength="1000"></textarea></td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td><input type="submit" id="feedbacksubmit"> <input type="button" id="feedbackcancel" value="Cancel"></td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+              <td id="feedbackdescription"></td>
+            </tr>
+          </table>
+        </form>
+      </div>
+    </div>
+    <div id="iframecontainer" class="screenwrap noglov" style="display: none">
+      <div class="safearea">
+        <div style="text-align: right"><input type="button" id="iframecancel" value="X"></div>
+        <div class="ios12_iframe_scrollfix">
+          <iframe id="iframe" frameborder="0"></iframe>
+        </div>
+      </div>
+    </div>
+    <canvas id="canvas" moz-opaque="true" tabindex="1"><div id="nocanvas">
+      Sorry, but your browser does not support WebGL or does not have it enabled.  Please check:<br/>
+      <a href="https://get.webgl.org/">get.webgl.org</a> or <a href="http://www.khronos.org/webgl/wiki/Getting_a_WebGL_Implementation" target="_blank">Getting a WebGL Implementation</a>
+    </div></canvas>
+    <div id="content">
+      <div id="safearea"></div>
+      <div id="nowebgl" class="screenwrap" style="visibility: hidden">
+        <div style="padding: 20px">
+          Error initializing WebGL.<br/>
+          Try completely closing and re-opening the app or browser.  If the problem persists, try restarting your device.
+        </div>
+      </div>
+      <div id="loading" class="screenwrap vflex">
+        <div class="flexcenter" style="flex:4; width:100%"></div>
+        <div class="flexcenter" style="flex:1; text-align: center;" id="loading_text">
+          Loading...
+        </div>
+      </div>
+      <div id="fullscreen" class="screenwrap">
+        <form id="dynform" autocomplete="off">
+          <input type="submit" style="display: none">
+          <div id="dynamic_text"></div>
+        </form>
+      </div>
+    </div>
+    <script src="a/1750785844.js"></script>
+    <script src="a/zWhuH5XE.js"></script>
+    <script src="a/qD4G46sg.js"></script>
+    <script src="a/gZIZdcKC.js"></script>
+
+    <script>/* eslint no-var:off */
+      (function () {
+        setTimeout(function () {
+          if (typeof window.frvrPostLoadComplete === 'function') {
+            window.frvrPostLoadComplete();
+          }
+        }, 0);
+      }());
+    </script>
+    <script>
+      if (window.navigator.serviceWorker !== undefined) {
+        window.navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          if (registrations) {
+            for (var ii = 0; ii < registrations.length; ++ii) {
+              registrations[ii].unregister();
+            }
+          }
+        }).catch(function () {});
+      }
+    </script>
+  </body>
+</html>

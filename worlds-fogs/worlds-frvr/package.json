@@ -1,0 +1,14 @@
+{
+  "name": "worlds-frvr-offline-backend",
+  "version": "1.0.0",
+  "description": "Vanilla offline preservation server and asset bootstrapper for Worlds FRVR (v0.145.0)",
+  "private": true,
+  "scripts": {
+    "download-assets": "node scripts/download_assets.js",
+    "extract-apk": "node scripts/extract_apk_assets.js",
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
