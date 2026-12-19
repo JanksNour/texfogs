@@ -1,0 +1,28 @@
+{
+  "short_name": "Worlds",
+  "name": "Worlds FRVR",
+  "icons": [
+    {
+      "src": "3DEun6Tt.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "71WliWLr.png",
+      "type": "image/png",
+      "sizes": "256x256"
+    },
+    {
+      "src": "xBT9q8Vc.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "..",
+  "background_color": "#030303",
+  "display":      "fullscreen",
+  "orientation":  "landscape",
+  "scope": "..",
+  "theme_color": "#030303",
+  "ms_start_compatible": true
+}
