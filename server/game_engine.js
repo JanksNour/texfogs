@@ -2954,16 +2954,29 @@ function createGameEngine(options = {}) {
       }
 
       case 'world_init_finished': {
-        store.finishWorldInit(worldId);
+        const applied = store.finishWorldInit(worldId);
         broadcastToChannel(channelId, 'apply_channel_data', {
           key: 'public.need_init',
           value: 0,
         });
+        if (applied) {
+          for (const [k, v] of Object.entries(applied)) {
+            broadcastToChannel(channelId, 'apply_channel_data', {
+              key: `public.${k}`,
+              value: v,
+            });
+          }
+        }
         return sendAck(session, pakId, null, null);
       }
 
       case 'world_trans':
       case 'world_trans_ro': {
+        const transAcc = store.getUserWorldAccess(worldId, uid);
+        const wMeta = store.getWorldMeta(worldId);
+        if ((!transAcc || transAcc.levelNum < 40) && !(wMeta && wMeta.need_init && wMeta.owner_id === uid)) {
+          return sendAck(session, pakId, 'ERR_ACCESS_DENIED');
+        }
         const tset = jsonData || {};
         const { results, newlySpoiled, broadcastT, gemsCount } = store.applyWorldTrans(worldId, uid, tset);
         for (const cid of newlySpoiled) {
@@ -3301,20 +3314,21 @@ function createGameEngine(options = {}) {
         if (store.isUserBoostingWorld(worldId, uid)) {
           finalFlags |= CHAT_FLAG_BOOSTED;
         }
-     const isDevChat = store.isUserDev(uid) || session.elevated;
-     if (isDevChat) {
-       finalFlags |= 1;
-     }
-     const entry = {
-       msg: msgText,
-       id: uid,
-       client_id: session.clientId,
-       ent_id: session.entId || undefined,
-       display_name: session.displayName,
-       style: isDevChat ? 'DEV' : ((acc && acc.levelStr) || 'NONE'),
-       flags: finalFlags,
-       ts: Date.now(),
-     };
+        const isDevChat = store.isUserDev(uid) || session.elevated;
+        if (isDevChat) {
+          finalFlags |= 2;
+        }
+        const entry = {
+          msg: msgText,
+          id: uid,
+          client_id: session.clientId,
+          ent_id: session.entId || undefined,
+          display_name: session.displayName,
+          style: isDevChat ? 'DEV' : ((acc && acc.levelStr) || 'NONE'),
+          flags: finalFlags,
+          ts: Date.now(),
+        };
+
 
         store.appendWorldChat(worldId, entry);
         broadcastToChannel(channelId, 'chat', entry);
