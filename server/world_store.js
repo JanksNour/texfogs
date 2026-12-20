@@ -1511,9 +1511,11 @@ class WorldStore {
     return out;
   }
 
-  getWorldInfo(worldId, activePlayers = 0) {
+  getWorldInfo(worldId, activePlayers = 0, requesterUid = null) {
     const meta = this.getWorldMeta(worldId);
     if (!meta) return null;
+    const acc = requesterUid ? this.getUserWorldAccess(worldId, requesterUid) : null;
+    const userAccess = acc ? acc.levelNum : (meta.access_public ? (meta.access_default !== undefined ? meta.access_default : 50) : 0);
     return {
       world_id: meta.world_id,
       name: meta.name,
@@ -1530,8 +1532,7 @@ class WorldStore {
       access_modify: meta.access_modify,
       access_viewer: meta.access_viewer ? 1 : 0,
       access_default: meta.access_default,
-           user_access: meta.access_public ? (meta.access_default !== undefined ? meta.access_default : 50) : 0,
-      players: activePlayers,
+      user_access: userAccess,
       full: false,
       waygates: meta.waygates || {},
       boost_count: meta.boost_count || 0,
