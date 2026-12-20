@@ -1330,7 +1330,8 @@ class WorldStore {
         const accessDefault = [0, 10, 20, 40, 50].includes(opts.access_default)
       ? opts.access_default
       : (opts.access_modify === 0 ? (opts.access_viewer ? 20 : 10) : 50);
-    const accessPublic = opts.access_public === false || opts.access_public === 0 ? 0 : 1;
+      const requestedPrivate = opts.access_public === false || opts.access_public === 0;
+    const accessPublic = 1;
 
     let seed = Number(opts.seed);
     if (!Number.isFinite(seed) || seed === 0) {
@@ -1411,7 +1412,8 @@ class WorldStore {
       mutes: {},
       access_tokens: {},
       frozen: false,
-      deleted: false,
+           deleted: false,
+      pending_private: requestedPrivate ? 1 : 0,
     };
 
     const dir = this._worldDir(worldId);
@@ -1723,8 +1725,13 @@ class WorldStore {
     const state = this._loadWorldState(worldId);
     if (!state) return;
     state.meta.need_init = 0;
+    if (state.meta.pending_private) {
+      state.meta.access_public = 0;
+      delete state.meta.pending_private;
+    }
     this._saveWorldMeta(state);
     return {
+      access_public: state.meta.access_public,
       access_modify: state.meta.access_modify,
       access_default: state.meta.access_default,
     };
