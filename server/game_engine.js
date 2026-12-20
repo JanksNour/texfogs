@@ -3299,6 +3299,8 @@ function createGameEngine(options = {}) {
           : String((jsonData && jsonData.msg) || jsonData || '');
         let finalFlags = flags;
         if (store.isUserBoostingWorld(worldId, uid)) {
+          finalFlags |= CHAT_FLAG_BOOSTED;
+        }
      const isDevChat = store.isUserDev(uid) || session.elevated;
      if (isDevChat) {
        finalFlags |= 1;
