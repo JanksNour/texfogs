@@ -710,8 +710,8 @@ class WorldStore {
       }
     }
     for (const permKey of ['sysadmin', 'csr', 'team']) {
-      if (perms[permKey] !== 1) {
-        perms[permKey] = 1;
+      if (perms[permKey] === undefined) {
+        perms[permKey] = 0;
         changed = true;
       }
     }
@@ -1279,9 +1279,9 @@ class WorldStore {
           max_worlds: 999,
           max_blueprints: 999,
           max_photos: 9999,
-          sysadmin: 1,
-          csr: 1,
-          team: 1,
+          sysadmin: 0,
+          csr: 0,
+          team: 0,
         },
         worlds: {},
         recent: {},
