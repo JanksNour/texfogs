@@ -632,6 +632,21 @@ function selectColorHelper(lower, swapKeys) {
   else if (lower.includes('pumpkin')) skinRamp = FIXED_COLOR_RAMPS.orange;
   else if (lower.includes('frankenstein') || lower.includes('cactoid')) skinRamp = FIXED_COLOR_RAMPS.sage;
   else if (lower.includes('mummy')) skinRamp = FIXED_COLOR_RAMPS.cream;
+  if (!has('torso_primary')) {
+    if (has('detail_primary')) {
+      clothRamp = [185, 186, 187, 188];
+    } else if (has('metal_primary')) {
+      clothRamp = [225, 226, 227, 228];
+    }
+  }
+  if (!has('torso_secondary') && has('detail_secondary')) {
+    trimRamp = [189, 190, 191, 192];
+  }
+  if (lower.includes('gembot')) {
+    clothRamp = FIXED_COLOR_RAMPS.teal;
+    trimRamp = FIXED_COLOR_RAMPS.purple;
+    legRamp = FIXED_COLOR_RAMPS.teal;
+  }
 
   const pickSwap = (swapKey, bandStart, fallbackRamp, shadeIdx = 1) => {
     if (has(swapKey)) return bandStart + shadeIdx;
