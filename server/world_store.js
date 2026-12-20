@@ -1503,6 +1503,10 @@ class WorldStore {
     const meta = this.getWorldMeta(worldId);
     if (!meta) return null;
     const out = { ...meta };
+    if (out.need_init) {
+      out.access_modify = 8;
+      out.access_default = 50;
+    }
     delete out.password_hash;
     delete out.petTestWild;
     delete out.access_tokens;
@@ -1720,6 +1724,10 @@ class WorldStore {
     if (!state) return;
     state.meta.need_init = 0;
     this._saveWorldMeta(state);
+    return {
+      access_modify: state.meta.access_modify,
+      access_default: state.meta.access_default,
+    };
   }
 
   setUserCostume(userId, costume) {
