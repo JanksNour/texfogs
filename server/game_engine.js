@@ -3299,18 +3299,21 @@ function createGameEngine(options = {}) {
           : String((jsonData && jsonData.msg) || jsonData || '');
         let finalFlags = flags;
         if (store.isUserBoostingWorld(worldId, uid)) {
-          finalFlags |= CHAT_FLAG_BOOSTED;
-        }
-        const entry = {
-          msg: msgText,
-          id: uid,
-          client_id: session.clientId,
-          ent_id: session.entId || undefined,
-          display_name: session.displayName,
-          style: (acc && acc.levelStr) || 'NONE',
-          flags: finalFlags,
-          ts: Date.now(),
-        };
+     const isDevChat = store.isUserDev(uid) || session.elevated;
+     if (isDevChat) {
+       finalFlags |= 1;
+     }
+     const entry = {
+       msg: msgText,
+       id: uid,
+       client_id: session.clientId,
+       ent_id: session.entId || undefined,
+       display_name: session.displayName,
+       style: isDevChat ? 'DEV' : ((acc && acc.levelStr) || 'NONE'),
+       flags: finalFlags,
+       ts: Date.now(),
+     };
+
         store.appendWorldChat(worldId, entry);
         broadcastToChannel(channelId, 'chat', entry);
         return sendAck(session, pakId, null, {});
