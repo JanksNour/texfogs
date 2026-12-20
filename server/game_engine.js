@@ -3824,13 +3824,14 @@ function createGameEngine(options = {}) {
         });
       }
 
-      case 'world_get_info': {
+       case 'world_get_info': {
         const wid = data && data.world_id;
         const counts = activePlayersByWorld();
-        const info = store.getWorldInfo(wid, counts[wid] || 0);
+        const info = store.getWorldInfo(wid, counts[wid] || 0, session.userId);
         if (!info) return sendAck(session, pakId, 'ERR_DOES_NOT_EXIST');
         return sendAck(session, pakId, null, info);
       }
+
 
       case 'world_search': {
         return sendAck(session, pakId, null, {
