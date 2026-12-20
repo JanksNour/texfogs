@@ -14,7 +14,9 @@ const TILE_PROP_BASE = 224;
 const VOXEL_VER = 11;
 
 const ALL_OFFLINE_ENTITLEMENTS = [
-  'def',
+    'ctest1', 'ctest2', 'ctest3', 'ctest4', 'ctest5', 'ctest6', 'ctest7', 'ctest8', 'ctest9',
+  'def', 'cbenjaminsen', 'cjonas', 'cglen', 'cmicchi', 'cjimbly', 'cfrancisco', 'cditunes',
+  'cyasin', 'cgaps', 'cmooga', 'crogerplasm', 'cthea', 'csatera', 'cseasonaldev', 'cgembot',
   'cvillager_3', 'cvillager_4', 'cvillager_5', 'cvillager_6',
   'phair1', 'phair2', 'phair3', 'phair4', 'phair5',
   'cgnarlshaman', 'chumancaptain', 'cskeletonminion', 'cbeta01',
