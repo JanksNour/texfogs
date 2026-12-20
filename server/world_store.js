@@ -600,8 +600,8 @@ function applyInvModToArray(arr, size, idx, add, item, deltaOrCount) {
 
 function defaultWorldUserData() {
   return {
-    access_level: 90,
-    build_access_level: 90,
+    access_level: 10,
+    build_access_level: 10,
     build_access_wait: 0,
     pos_adv: 0,
     wg: 'default',
@@ -1327,7 +1327,9 @@ class WorldStore {
     const worldId = String(this.nextWorldId++);
     const worldType = opts.world_type || (opts.world_mode === 'adventure' ? 'v1' : 'v2');
     const unlimited = opts.world_mode === 'adventure' ? false : Boolean(opts.unlimited !== false);
-    const accessDefault = [10, 20, 40, 50].includes(opts.access_default) ? opts.access_default : 50;
+        const accessDefault = [0, 10, 20, 40, 50].includes(opts.access_default)
+      ? opts.access_default
+      : (opts.access_modify === 0 ? (opts.access_viewer ? 20 : 10) : 50);
     const accessPublic = opts.access_public === false || opts.access_public === 0 ? 0 : 1;
 
     let seed = Number(opts.seed);
@@ -3431,6 +3433,11 @@ class WorldStore {
     }
     state.users.set(userId, loaded);
     return loaded;
+    const realAcc = this.getUserWorldAccess(worldId, userId);
+    if (realAcc) {
+      loaded.access_level = realAcc.levelNum;
+      loaded.build_access_level = realAcc.levelNum;
+    }
   }
 
   saveWorldUserData(worldId, userId, userData) {
