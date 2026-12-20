@@ -1528,7 +1528,7 @@ class WorldStore {
       access_modify: meta.access_modify,
       access_viewer: meta.access_viewer ? 1 : 0,
       access_default: meta.access_default,
-      user_access: 90,
+           user_access: meta.access_public ? (meta.access_default !== undefined ? meta.access_default : 50) : 0,
       players: activePlayers,
       full: false,
       waygates: meta.waygates || {},
@@ -2270,14 +2270,25 @@ class WorldStore {
     return this.getUserWorldAccess(worldId, targetUid);
   }
 
+   isUserDev(targetUid) {
+    if (!targetUid) return false;
+    const u = this.getUser(targetUid);
+    const perms = u && u.public && u.public.permissions;
+    return Boolean(perms && (perms.sysadmin === 1 || (perms.owned && perms.owned.dev === 1)));
+  }
+
   getUserWorldAccess(worldId, targetUid) {
     const state = this._loadWorldState(worldId);
     if (!state || state.meta.deleted) return null;
     const meta = state.meta;
     const mutes = meta.mutes || {};
     const nowSec = Math.floor(Date.now() / 1000);
-    const mutedUntil = (mutes[targetUid] && mutes[targetUid] > nowSec) ? mutes[targetUid] : 0;
+    const isDev = this.isUserDev(targetUid);
+    const mutedUntil = (!isDev && mutes[targetUid] && mutes[targetUid] > nowSec) ? mutes[targetUid] : 0;
 
+    if (isDev) {
+      return { fromDefault: 0, levelStr: 'DEV', levelNum: 99, mutedUntil: 0 };
+    }
     if (meta.owner_id === targetUid) {
       return { fromDefault: 0, levelStr: 'OWNER', levelNum: 90, mutedUntil };
     }
@@ -2290,9 +2301,14 @@ class WorldStore {
         mutedUntil,
       };
     }
-    if (!meta.access_public) return { fromDefault: 1, levelStr: 'NONE', levelNum: 0, mutedUntil };
-    const defNum = Number(meta.access_default !== undefined ? meta.access_default : 50);
-    const defStr = ACCESS_TO_STRING[defNum] || 'BUILDER';
+    if (!meta.access_public) {
+      return { fromDefault: 1, levelStr: 'NONE', levelNum: 0, mutedUntil };
+    }
+    let defNum = Number(meta.access_default !== undefined ? meta.access_default : 50);
+    if (meta.access_modify === 0 && defNum >= 40) {
+      defNum = meta.access_viewer ? 20 : 10;
+    }
+    const defStr = ACCESS_TO_STRING[defNum] || (defNum <= 10 ? 'SPECTATOR' : defNum <= 20 ? 'READONLY' : 'BUILDER');
     return { fromDefault: 1, levelStr: defStr, levelNum: defNum, mutedUntil };
   }
 
@@ -3343,16 +3359,18 @@ class WorldStore {
     };
   }
 
-  getUserWorlds(userId, playerCountsByWorld = {}) {
+  getUserWorlds(userId, playerCountsByWorld = {}, requesterUid = null, isDev = false) {
     const publicWorlds = [];
     const privateWorlds = [];
     const frozenWorlds = [];
+    const canSeePrivate = isDev || (requesterUid && String(requesterUid) === String(userId));
     if (!fs.existsSync(this.worldsDir)) {
       return { public_worlds: publicWorlds, private_worlds: privateWorlds, frozen_worlds: frozenWorlds };
     }
     for (const dirName of fs.readdirSync(this.worldsDir)) {
       const meta = this.getWorldMeta(dirName);
       if (!meta || meta.owner_id !== userId) continue;
+      if (!meta.access_public && !canSeePrivate) continue;
       const entry = {
         id: meta.world_id,
         name: meta.name,
@@ -3373,10 +3391,10 @@ class WorldStore {
         frozen: Boolean(meta.frozen),
       };
       if (meta.frozen) {
-        frozenWorlds.push(entry);
+        if (canSeePrivate) frozenWorlds.push(entry);
       } else if (meta.access_public) {
         publicWorlds.push(entry);
-      } else {
+      } else if (canSeePrivate) {
         privateWorlds.push(entry);
       }
     }
@@ -3386,6 +3404,7 @@ class WorldStore {
       frozen_worlds: frozenWorlds,
     };
   }
+
 
   getWorldUserData(worldId, userId) {
     const state = this._loadWorldState(worldId);
