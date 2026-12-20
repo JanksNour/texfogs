@@ -1325,13 +1325,22 @@ class WorldStore {
   createWorld(userId, opts = {}) {
     const user = this.ensureUser(userId);
     const worldId = String(this.nextWorldId++);
-    const worldType = opts.world_type || (opts.world_mode === 'adventure' ? 'v1' : 'v2');
-    const unlimited = opts.world_mode === 'adventure' ? false : Boolean(opts.unlimited !== false);
-        const accessDefault = [0, 10, 20, 40, 50].includes(opts.access_default)
-      ? opts.access_default
-      : (opts.access_modify === 0 ? (opts.access_viewer ? 20 : 10) : 50);
-      const requestedPrivate = opts.access_public === false || opts.access_public === 0;
-    const accessPublic = 1;
+    const isAdventure = opts.world_mode === 'adventure' || opts.world_type === 'v1';
+    const worldType = opts.world_type || (isAdventure ? 'v1' : 'v2');
+    const unlimited = isAdventure ? false : Boolean(opts.unlimited !== false);
+
+    let targetDefault = 50;
+    if ([0, 10, 20, 40, 50].includes(opts.access_default)) {
+      targetDefault = opts.access_default;
+    } else if (opts.access_modify === 0) {
+      targetDefault = opts.access_viewer ? 20 : 10;
+    }
+    const targetPublic = (opts.access_public === false || opts.access_public === 0) ? 0 : 1;
+    if (!targetPublic && ![10, 20, 40, 50].includes(opts.access_default)) {
+      targetDefault = 0;
+    }
+    const targetModify = targetDefault >= 50 ? 8 : targetDefault >= 40 ? 4 : 0;
+    const targetViewer = (targetDefault >= 20 && targetDefault < 40) ? 1 : 0;
 
     let seed = Number(opts.seed);
     if (!Number.isFinite(seed) || seed === 0) {
@@ -1359,11 +1368,11 @@ class WorldStore {
       user_distance: 0,
       chat_cooldown: 0,
       chat_minimum_account_age: 0,
-      access_default: accessDefault,
-      access_public: accessPublic,
-      access_listed: 1,
-      access_modify: accessDefault >= 50 ? 8 : accessDefault >= 40 ? 4 : 0,
-      access_viewer: accessDefault === 20 ? 1 : 0,
+      access_default: 50,
+      access_public: 1,
+      access_listed: targetPublic,
+      access_modify: 8,
+      access_viewer: targetViewer,
       access_fly: unlimited ? 10 : 100,
       access_chat: 20,
       access_blueprint: 10,
@@ -1412,8 +1421,13 @@ class WorldStore {
       mutes: {},
       access_tokens: {},
       frozen: false,
-           deleted: false,
-      pending_private: requestedPrivate ? 1 : 0,
+      deleted: false,
+      pending_access: {
+        access_public: targetPublic,
+        access_default: targetDefault,
+        access_modify: targetModify,
+        access_viewer: targetViewer,
+      },
     };
 
     const dir = this._worldDir(worldId);
@@ -1723,19 +1737,21 @@ class WorldStore {
 
   finishWorldInit(worldId) {
     const state = this._loadWorldState(worldId);
-    if (!state) return;
+    if (!state) return null;
     state.meta.need_init = 0;
-    if (state.meta.pending_private) {
-      state.meta.access_public = 0;
-      delete state.meta.pending_private;
+    if (state.meta.pending_access) {
+      Object.assign(state.meta, state.meta.pending_access);
+      delete state.meta.pending_access;
     }
     this._saveWorldMeta(state);
     return {
       access_public: state.meta.access_public,
-      access_modify: state.meta.access_modify,
       access_default: state.meta.access_default,
+      access_modify: state.meta.access_modify,
+      access_viewer: state.meta.access_viewer,
     };
   }
+
 
   setUserCostume(userId, costume) {
     const user = this.ensureUser(userId);
