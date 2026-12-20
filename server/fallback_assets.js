@@ -600,10 +600,26 @@ function selectColorHelper(lower, swapKeys) {
     clothRamp = FIXED_COLOR_RAMPS.sky;
     trimRamp = FIXED_COLOR_RAMPS.cream;
     accentRamp = FIXED_COLOR_RAMPS.pink;
-  } else if (lower.includes('blacksmith') || lower.includes('kindler')) {
-    clothRamp = FIXED_COLOR_RAMPS.maroon;
+ } else if (lower.includes('blacksmith') || lower.includes('kindler')) {
+    clothRamp = FIXED_COLOR_RAMPS.leather;
     trimRamp = FIXED_COLOR_RAMPS.charcoal;
     accentRamp = FIXED_COLOR_RAMPS.orange;
+    legRamp = FIXED_COLOR_RAMPS.charcoal;
+  } else if (lower.includes('panda')) {
+    clothRamp = FIXED_COLOR_RAMPS.white;
+    trimRamp = FIXED_COLOR_RAMPS.charcoal;
+    accentRamp = FIXED_COLOR_RAMPS.sage;
+    legRamp = FIXED_COLOR_RAMPS.charcoal;
+  } else if (lower.includes('tv') || lower.includes('monitor') || lower.includes('robot') || lower.includes('cyber') || lower.includes('mech')) {
+    clothRamp = FIXED_COLOR_RAMPS.gray;
+    trimRamp = FIXED_COLOR_RAMPS.sky;
+    accentRamp = FIXED_COLOR_RAMPS.teal;
+    legRamp = FIXED_COLOR_RAMPS.charcoal;
+  } else if (lower.includes('fire') || lower.includes('flame') || lower.includes('magma') || lower.includes('lava') || lower.includes('inferno')) {
+    clothRamp = FIXED_COLOR_RAMPS.charcoal;
+    trimRamp = FIXED_COLOR_RAMPS.red;
+    accentRamp = FIXED_COLOR_RAMPS.gold;
+    legRamp = FIXED_COLOR_RAMPS.maroon;
   }
 
   let skinRamp = FIXED_COLOR_RAMPS.skin_human;
@@ -675,7 +691,78 @@ function buildVmModel(logicalPath, partMeta = null) {
   const isFrank = lower.includes('frankenstein');
   const isDress = (partMeta && partMeta.skeleton_variant === 'player-dress') || lower.includes('dress') || lower.includes('yukata') || lower.includes('princess') || lower.includes('queen') || lower.includes('barmaid');
   const isWide = (partMeta && partMeta.skeleton_variant === 'player-wide_torso') || isHelmet || lower.includes('sweater') || lower.includes('jacket');
+// Custom voxel sculpts for unarchived skins (Panda, TV/Monitor, Fire/Magma, Blacksmith)
+  if (lower.includes('panda')) {
+    if (lower.includes('head') || bone === 'head') {
+      return createVoxelModelP(12, 12, 12, 6, 6, 0, (x, y, z) => {
+        if (z >= 10 && (x <= 3 || x >= 8) && y >= 4 && y <= 8) return col.fixed('charcoal', 2);
+        if (y >= 10 && z >= 3 && z <= 6 && (x === 3 || x === 4 || x === 7 || x === 8)) return col.fixed('charcoal', 3);
+        if (y === 11 && z === 5 && (x === 4 || x === 7)) return col.fixed('white', 3);
+        if (y === 11 && z === 3 && (x === 5 || x === 6)) return col.fixed('charcoal', 3);
+        if (z <= 9 && x >= 1 && x <= 10 && y >= 1 && y <= 10) return col.fixed('white', 2);
+        return 0;
+      });
+    }
+    if (lower.includes('torso') || bone === 'torso') {
+      return createVoxelModelP(10, 6, 12, 5, 3, 0, (x, y, z) => {
+        if (z >= 9) return col.fixed('charcoal', 2);
+        if (z === 4) return col.fixed('sage', 2);
+        return col.fixed('white', 2);
+      });
+    }
+  }
 
+  if (lower.includes('tv') || lower.includes('monitor')) {
+    if (lower.includes('head') || bone === 'head') {
+      return createVoxelModelP(14, 12, 13, 7, 6, 0, (x, y, z) => {
+        if (z >= 11 && ((x === 4 && y === 5) || (x === 9 && y === 6))) return col.fixed('gray', 1);
+        if (z >= 11) return 0;
+        if (y === 11 && x >= 2 && x <= 11 && z >= 2 && z <= 9) {
+          if ((z === 7 && (x === 4 || x === 9)) || (z === 4 && x >= 5 && x <= 8)) return col.fixed('sky', 3);
+          return col.fixed('navy', 3);
+        }
+        return col.fixed('cream', 1);
+      });
+    }
+    if (lower.includes('torso') || bone === 'torso') {
+      return createVoxelModelP(10, 6, 12, 5, 3, 0, (x, y, z) => {
+        if (y === 5 && z >= 4 && z <= 8 && x >= 3 && x <= 6) return col.fixed('sky', 2);
+        if (z === 2 || z === 10) return col.fixed('charcoal', 2);
+        return col.fixed('gray', 2);
+      });
+    }
+  }
+
+  if (lower.includes('fire') || lower.includes('flame') || lower.includes('magma') || lower.includes('lava')) {
+    if (lower.includes('head') || bone === 'head') {
+      return createVoxelModelP(12, 12, 14, 6, 6, 0, (x, y, z) => {
+        if (z >= 10) {
+          return ((x + y + z) % 2 === 0 && x >= 2 && x <= 9 && y >= 2 && y <= 9) ? col.fixed('gold', 3) : 0;
+        }
+        if (y === 11 && z === 5 && (x === 3 || x === 4 || x === 7 || x === 8)) return col.fixed('gold', 3);
+        if (x >= 1 && x <= 10 && y >= 1 && y <= 10) {
+          return (z % 3 === 0) ? col.fixed('orange', 2) : col.fixed('red', 2);
+        }
+        return 0;
+      });
+    }
+    if (lower.includes('torso') || bone === 'torso') {
+      return createVoxelModelP(10, 6, 12, 5, 3, 0, (x, y, z) => {
+        if (y === 5 && x >= 3 && x <= 6 && z >= 3 && z <= 9) return col.fixed('orange', 2);
+        return col.fixed('charcoal', 2);
+      });
+    }
+  }
+
+  if (lower.includes('blacksmith')) {
+    if (lower.includes('torso') || bone === 'torso') {
+      return createVoxelModelP(10, 6, 12, 5, 3, 0, (x, y, z) => {
+        if (y === 5 && x >= 2 && x <= 7 && z <= 9) return col.fixed('leather', 2);
+        if (z === 4) return col.fixed('charcoal', 2);
+        return col.fixed('maroon', 1);
+      });
+    }
+  }
   // Llamoo quadruped parts aligned with animations/skeletons/skeleton_variants/llamoo
   if (isLlamoo && !lower.includes('pajamas')) {
     if (lower.includes('head') || bone === 'head') {
