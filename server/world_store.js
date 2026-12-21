@@ -1325,9 +1325,9 @@ class WorldStore {
   createWorld(userId, opts = {}) {
     const user = this.ensureUser(userId);
     const worldId = String(this.nextWorldId++);
-    const isAdventure = opts.world_mode === 'adventure' || opts.world_type === 'v1';
+    const isAdventure = opts.world_mode === 'adventure' || opts.world_type === 'v1' || opts.unlimited === false || opts.unlimited === 0;
     const worldType = opts.world_type || (isAdventure ? 'v1' : 'v2');
-    const unlimited = isAdventure ? false : Boolean(opts.unlimited !== false);
+    const unlimited = !isAdventure;
 
     let targetDefault = 50;
     if ([0, 10, 20, 40, 50].includes(opts.access_default)) {
@@ -2318,13 +2318,12 @@ class WorldStore {
     const mutes = meta.mutes || {};
     const nowSec = Math.floor(Date.now() / 1000);
     const isDev = this.isUserDev(targetUid);
-    const mutedUntil = (!isDev && mutes[targetUid] && mutes[targetUid] > nowSec) ? mutes[targetUid] : 0;
-
+const mutedUntil = (!isDev && mutes[targetUid] && mutes[targetUid] > nowSec) ? mutes[targetUid] : 0;
+    if (meta.need_init && (meta.owner_id === targetUid || !meta.owner_id)) {
+      return { fromDefault: 0, levelStr: 'OWNER', levelNum: 90, mutedUntil: 0 };
+    }
     if (isDev) {
       return { fromDefault: 0, levelStr: 'DEV', levelNum: 99, mutedUntil: 0 };
-    }
-    if (meta.owner_id === targetUid) {
-      return { fromDefault: 0, levelStr: 'OWNER', levelNum: 90, mutedUntil };
     }
     const explicit = meta.access_map && meta.access_map[targetUid];
     if (explicit && ACCESS_FROM_STRING[explicit] !== undefined) {
