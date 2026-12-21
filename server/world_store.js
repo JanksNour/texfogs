@@ -1326,7 +1326,7 @@ class WorldStore {
     const user = this.ensureUser(userId);
     const worldId = String(this.nextWorldId++);
     const isAdventure = opts.world_mode === 'adventure' || opts.world_type === 'v1' || opts.unlimited === false || opts.unlimited === 0;
-    const worldType = opts.world_type || (isAdventure ? 'v1' : 'v2');
+    const worldType = isAdventure ? 'v1' : (opts.world_type || 'v2');
     const unlimited = !isAdventure;
 
     let targetDefault = 50;
