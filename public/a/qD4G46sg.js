@@ -55984,25 +55984,11 @@ function placeWaygate(){var e=m()
 V(e,he)
 e[0]=Math.floor(e[0]);e[1]=Math.floor(e[1]);e[2]=Math.floor(e[2]);
 Ee=z(e)
-var t=F(e)
-if(t&&t.item_id===T){de=setMetadata
-return 4}var r=A()
-var a=r.trans()
-var i=ee()||"flat"===te().world_type&&te().seed===I?ge.length:4
-var o=[]
-for(var n=0;n<i;++n){var s=ge[n][0]
-v(ve,e,s)
-var l=W(ve,0,false)
-if(l)if(l>=x&&l<=P)if(U().item_id===g)Y(a,U(),true,false)
-else o[n]=true
-else j(a,ve,0,false,false,l,true)}var _=C.createFromInv(w({type:S,id:T}))
-_.setRot(me)
-K(a,e,_,true,true)
-for(var c=0;c<i;++c){var u=ge[c],d=u[0],f=u[1]
-if(o[c]||!f)continue
-v(ve,e,d)
-if(f.type===y)j(a,ve,f.id,false,false,0,true)
-else{try{_=C.createFromInv(w(f));K(a,ve,_,true,true)}catch(e){}}}de=waitForPlace
+var r=O()
+var a=r.begin()
+try{
+}catch(err){console.warn("placeWaygate skipped tile:",err)}
+de=waitForPlace
 a.onComplete(function(){de=setMetadata})
 Q(r)
 return 4}function waitForPlace(){return 3}function setMetadata(){var e={wgid:"default",chunk_id:Ee[0],pos_idx:Ee[1],rot:me,is_settlement:Boolean(ee())}
