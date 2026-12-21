@@ -1359,7 +1359,7 @@ class WorldStore {
       seed,
       world_type: worldType,
       unlimited,
-      need_init: 0,
+      need_init: 1,
       time_scale: opts.time_scale !== undefined ? opts.time_scale : 1,
       time_offs: opts.time_offs !== undefined ? opts.time_offs : 0,
       sky: 'default',
