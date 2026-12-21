@@ -2286,22 +2286,27 @@ class WorldStore {
     this._saveMegaChunks(state);
     return ['volm', `${volId}.settlement`, vol.settlement, Number(mcid)];
   }
-
-  setUserWorldAccess(worldId, targetUid, levelStr) {
+    
+ setUserWorldAccess(worldId, targetUid, levelStr) {
     const state = this._loadWorldState(worldId);
     if (!state || state.meta.deleted) return null;
     const upper = String(levelStr || '').toUpperCase();
     state.meta.access_map = state.meta.access_map || {};
     if (upper === 'DEFAULT' || upper === '') {
       delete state.meta.access_map[targetUid];
-      this._saveWorldMeta(state);
-      return this.getUserWorldAccess(worldId, targetUid);
+    } else {
+      const levelNum = ACCESS_FROM_STRING[upper];
+      if (levelNum === undefined) return { err: 'ERR_INVALID_ACCESS' };
+      state.meta.access_map[targetUid] = ACCESS_TO_STRING[levelNum] || upper;
     }
-    const levelNum = ACCESS_FROM_STRING[upper];
-    if (levelNum === undefined) return { err: 'ERR_INVALID_ACCESS' };
-    state.meta.access_map[targetUid] = ACCESS_TO_STRING[levelNum] || upper;
     this._saveWorldMeta(state);
-    return this.getUserWorldAccess(worldId, targetUid);
+    const updated = this.getUserWorldAccess(worldId, targetUid);
+    if (updated && state.users && state.users.has(targetUid)) {
+      const ud = state.users.get(targetUid);
+      ud.access_level = updated.levelNum;
+      ud.build_access_level = updated.levelNum;
+    }
+    return updated;
   }
 
    isUserDev(targetUid) {
@@ -2324,6 +2329,9 @@ const mutedUntil = (!isDev && mutes[targetUid] && mutes[targetUid] > nowSec) ? m
     }
     if (isDev) {
       return { fromDefault: 0, levelStr: 'DEV', levelNum: 99, mutedUntil: 0 };
+    }
+    if (String(meta.owner_id) === String(targetUid)) {
+      return { fromDefault: 0, levelStr: 'OWNER', levelNum: 90, mutedUntil };
     }
     const explicit = meta.access_map && meta.access_map[targetUid];
     if (explicit && ACCESS_FROM_STRING[explicit] !== undefined) {
