@@ -56004,13 +56004,7 @@ if(f.type===y)j(a,ve,f.id,false,false,0,true)
 else{try{_=C.createFromInv(w(f));K(a,ve,_,true,true)}catch(e){}}}de=waitForPlace
 a.onComplete(function(){de=setMetadata});setTimeout(function(){if(de===waitForPlace)de=setMetadata},800);
 Q(r)
-return 4}function waitForPlace(){return 3}function setMetadata(){var e={wgid:"default",chunk_id:Ee[0],pos_idx:Ee[1],rot:me,is_settlement:Boolean(ee())}
-$("waygate_set",e,function(e){if(e)console.warn(e)
-if(!q.world_channel)return
-q.world_channel.pak("world_init_finished").send(function(e){if(e)_().addChatError(e)
-de=stageDone})})
-de=waitForMetadataSet
-return 2}function waitForMetadataSet(){return 1}function stageDone(){return 0}function worldInitTick(){return de()}},{"../common/globals":264,"../common/ids":265,"../common/materials_common":270,"../common/waygate_common":287,"../common/world_trans":290,"../glov/common/vmath":427,"./continent_loader":47,"./items":122,"./main":138,"./main_char_controller":139,"./proc_gen_biomes":168,"./proc_gen_constants":169,"./proc_gen_hydro":172,"./props":177,"./tiles":208,"./voxel_data":229,"./world_comm":241,"./world_metadata":250,assert:void 0}],248:[function(e,t,r){"use strict"
+return 4}function waitForPlace(){return setMetadata()}function setMetadata(){var e={wgid:"default",chunk_id:Ee[0],pos_idx:Ee[1],rot:me,is_settlement:Boolean(ee())};$("waygate_set",e,function(e){if(e)console.warn(e);if(q.world_channel)q.world_channel.pak("world_init_finished").send(function(){de=stageDone})});setTimeout(function(){de=stageDone},800);de=waitForMetadataSet;return 2}function waitForMetadataSet(){return 1}function stageDone(){return 0}function worldInitTick(){return de()}},{"../common/globals":264,"../common/ids":265,"../common/materials_common":270,"../common/waygate_common":287,"../common/world_trans":290,"../glov/common/vmath":427,"./continent_loader":47,"./items":122,"./main":138,"./main_char_controller":139,"./proc_gen_biomes":168,"./proc_gen_constants":169,"./proc_gen_hydro":172,"./props":177,"./tiles":208,"./voxel_data":229,"./world_comm":241,"./world_metadata":250,assert:void 0}],248:[function(e,t,r){"use strict"
 r.CARD_W=r.CARD_H=void 0
 r.getLastWorldCount=getLastWorldCount
 r.worldListContentEdit=worldListContentEdit
