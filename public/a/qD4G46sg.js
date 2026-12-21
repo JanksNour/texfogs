@@ -55988,7 +55988,7 @@ if(t&&t.item_id===T){de=setMetadata
 return 4}var r=A()
 var a=r.trans()
 var i=ee()||"flat"===te().world_type&&te().seed===I?ge.length:4
-var o=[]
+try{var o=[]
 for(var n=0;n<i;++n){var s=ge[n][0]
 v(ve,e,s)
 var l=W(ve,0,false)
