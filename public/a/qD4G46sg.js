@@ -56001,7 +56001,8 @@ for(var c=0;c<i;++c){var u=ge[c],d=u[0],f=u[1]
 if(o[c]||!f)continue
 v(ve,e,d)
 if(f.type===y)j(a,ve,f.id,false,false,0,true)
-else{try{_=C.createFromInv(w(f));K(a,ve,_,true,true)}catch(e){}}}de=waitForPlace
+else{_=C.createFromInv(w(f))
+K(a,ve,_,true,true)}}de=waitForPlace
 a.onComplete(function(){de=setMetadata})
 Q(r)
 return 4}function waitForPlace(){return 3}function setMetadata(){var e={wgid:"default",chunk_id:Ee[0],pos_idx:Ee[1],rot:me,is_settlement:Boolean(ee())}
