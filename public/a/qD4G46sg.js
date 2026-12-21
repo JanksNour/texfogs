@@ -55982,6 +55982,7 @@ return 5}var Ee
 var ge=[[[0,0,0],null],[[0,1,0],null],[[1,0,0],null],[[1,1,0],null],[[-1,-1,0],{type:y,id:B}],[[0,-1,0],{type:y,id:B}],[[1,-1,0],{type:y,id:B}],[[2,-1,0],{type:y,id:B}],[[2,0,0],{type:y,id:B}],[[2,1,0],{type:y,id:B}],[[2,2,0],{type:y,id:B}],[[1,2,0],{type:y,id:B}],[[0,2,0],{type:y,id:B}],[[-1,2,0],{type:y,id:B}],[[-1,1,0],{type:y,id:B}],[[-1,0,0],{type:y,id:B}],[[-1,-1,1],{type:S,id:n,attr1:s.LIGHT_WOOD}],[[-1,2,1],{type:S,id:n,attr1:s.LIGHT_WOOD}],[[2,2,1],{type:S,id:n,attr1:s.LIGHT_WOOD}],[[2,-1,1],{type:S,id:n,attr1:s.LIGHT_WOOD}]]
 function placeWaygate(){var e=m()
 V(e,he)
+e[0]=Math.floor(e[0]);e[1]=Math.floor(e[1]);e[2]=Math.floor(e[2]);
 Ee=z(e)
 var t=F(e)
 if(t&&t.item_id===T){de=setMetadata
