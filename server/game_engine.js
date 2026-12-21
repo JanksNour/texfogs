@@ -1018,15 +1018,6 @@ function createGameEngine(options = {}) {
           user_id: session.userId || session.clientId,
           display_name: session.displayName || session.userId || session.clientId,
         }, session);
-        if (worldPublic && String(worldPublic.owner_id) === String(session.userId) && worldPublic.need_init) {
-          const applied = store.finishWorldInit(worldId);
-          broadcastToChannel(channelId, 'apply_channel_data', { key: 'public.need_init', value: 0 });
-          if (applied) {
-            for (const [k, v] of Object.entries(applied)) {
-              broadcastToChannel(channelId, 'apply_channel_data', { key: `public.${k}`, value: v });
-            }
-          }
-        }
 
         sendWorldAccess(session, worldId);
         broadcastEffAccList(worldId);
